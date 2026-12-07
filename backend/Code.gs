@@ -371,6 +371,15 @@ function flexNotice(msg, btn, uri) {
 }
 
 /* ================= 測試用 ================= */
+function checkSetup() {
+  ['CHANNEL_ACCESS_TOKEN', 'LOGIN_CHANNEL_ID', 'LIFF_ID', 'GOOGLE_BOOKS_KEY', 'OWNER_USER_ID']
+    .forEach(k => console.log(`${k}：${prop(k) ? '已設定' : '（空白）'}`));
+  const r = UrlFetchApp.fetch('https://api.line.me/v2/bot/info', {
+    muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + prop('CHANNEL_ACCESS_TOKEN') }
+  });
+  console.log('LINE 機器人連線：HTTP ' + r.getResponseCode() + ' ' + (r.getResponseCode() === 200 ? JSON.parse(r.getContentText()).displayName : r.getContentText().slice(0, 200)));
+}
+
 function testLookup() {
   console.log('金鑰已設定：' + !!prop('GOOGLE_BOOKS_KEY'));
   ['9789861371955', '9789573317241', '9786263141841'].forEach(isbn => {
