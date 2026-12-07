@@ -8,6 +8,7 @@
  *   LIFF_ID               LIFF 的 ID
  *   GOOGLE_BOOKS_KEY      Google Books API 金鑰（選填，但強烈建議）
  *   OWNER_USER_ID         書櫃主人的 LINE userId（第一次登入時自動寫入）
+ *   SHEET_ID              存資料的試算表 ID（專案沒有綁定在試算表上時必填）
  */
 
 const FIELDS = ['id', 'isbn', 'title', 'author', 'publisher', 'description', 'cover', 'pages', 'category', 'color',
@@ -77,7 +78,8 @@ function isOwner(uid) {
 /* ================= 試算表 ================= */
 
 function sheet() {
-  const ss = SpreadsheetApp.getActive();
+  // 綁定在試算表上時用 getActive；獨立專案則用指令碼屬性 SHEET_ID 開啟
+  const ss = SpreadsheetApp.getActive() || SpreadsheetApp.openById(prop('SHEET_ID'));
   let sh = ss.getSheetByName('Books');
   if (!sh) {
     sh = ss.insertSheet('Books');
