@@ -368,5 +368,9 @@ function flexNotice(msg, btn, uri) {
 
 /* ================= 測試用 ================= */
 function testLookup() {
-  console.log(JSON.stringify(lookupIsbn('9789861371955'), null, 2));
+  console.log('金鑰已設定：' + !!prop('GOOGLE_BOOKS_KEY'));
+  ['9789861371955', '9789573317241', '9786263141841'].forEach(isbn => {
+    const g = googleBooks(isbn);
+    console.log(isbn + ' Google Books：' + (g ? `${g.title}｜${g.author}｜簡介 ${g.description.length} 字｜封面 ${g.cover ? '有' : '無'}｜${g.category}` : '查無'));
+  });
 }
