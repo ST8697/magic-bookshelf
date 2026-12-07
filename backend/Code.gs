@@ -209,7 +209,11 @@ function lookupIsbn(raw) {
 function fetchJson(url) {
   try {
     const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-    return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null;
+    if (r.getResponseCode() !== 200) {
+      console.warn(`查詢失敗 HTTP ${r.getResponseCode()}：${url.replace(/key=[^&]+/, 'key=***')}\n${r.getContentText().slice(0, 300)}`);
+      return null;
+    }
+    return JSON.parse(r.getContentText());
   } catch (e) { return null; }
 }
 
@@ -370,6 +374,8 @@ function flexNotice(msg, btn, uri) {
 function testLookup() {
   console.log('金鑰已設定：' + !!prop('GOOGLE_BOOKS_KEY'));
   ['9789861371955', '9789573317241', '9786263141841'].forEach(isbn => {
+    const raw = fetchJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&key=${prop('GOOGLE_BOOKS_KEY')}`);
+    console.log(isbn + ' 原始結果筆數：' + (raw ? raw.totalItems : '請求失敗'));
     const g = googleBooks(isbn);
     console.log(isbn + ' Google Books：' + (g ? `${g.title}｜${g.author}｜簡介 ${g.description.length} 字｜封面 ${g.cover ? '有' : '無'}｜${g.category}` : '查無'));
   });
