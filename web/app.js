@@ -617,6 +617,7 @@ async function start() {
       await liff.init({ liffId: CONFIG.LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
       Api.token = liff.getIDToken();
+      Api.accessToken = liff.getAccessToken();
       Store.remote = true;
     }
     await Store.load();

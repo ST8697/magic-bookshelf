@@ -40,7 +40,8 @@ function json(o) {
 /* ================= 給書櫃網頁用的 API ================= */
 
 function handleApi(body) {
-  const uid = verifyIdToken(body.idToken);
+  // 優先用 access token（LIFF 一定拿得到）；沒有才退回 ID token
+  const uid = body.accessToken ? verifyAccessToken(body.accessToken) : verifyIdToken(body.idToken);
   if (!isOwner(uid)) { logAuthError('不是書櫃主人：' + uid); throw new Error('not owner'); }
   switch (body.action) {
     case 'list': return { books: listBooks() };
@@ -68,6 +69,32 @@ function verifyIdToken(token) {
   const sub = JSON.parse(res.getContentText()).sub;
   cache.put(key, sub, 600);
   return sub;
+}
+
+// 驗證 LIFF access token：確認是發給「魔法書櫃登入」這個 channel 的，再用它取得使用者 ID
+function verifyAccessToken(token) {
+  const cache = CacheService.getScriptCache();
+  const key = 'at_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token));
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const v = UrlFetchApp.fetch('https://api.line.me/oauth2/v2.1/verify?access_token=' + encodeURIComponent(token), { muteHttpExceptions: true });
+  if (v.getResponseCode() !== 200) {
+    logAuthError(`access token 驗證失敗 HTTP ${v.getResponseCode()}：${v.getContentText().slice(0, 300)}`);
+    throw new Error('auth');
+  }
+  const info = JSON.parse(v.getContentText());
+  if (String(info.client_id) !== prop('LOGIN_CHANNEL_ID')) {
+    logAuthError(`access token 不屬於魔法書櫃登入（client_id=${info.client_id}）`);
+    throw new Error('auth');
+  }
+  const p = UrlFetchApp.fetch('https://api.line.me/v2/profile', { muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + token } });
+  if (p.getResponseCode() !== 200) {
+    logAuthError(`取得使用者資料失敗 HTTP ${p.getResponseCode()}：${p.getContentText().slice(0, 300)}`);
+    throw new Error('auth');
+  }
+  const uid = JSON.parse(p.getContentText()).userId;
+  cache.put(key, uid, Math.min(600, Number(info.expires_in) || 600));
+  return uid;
 }
 
 // 網頁應用程式的執行紀錄看不到 console，最後一次驗證失敗的原因記在指令碼屬性裡

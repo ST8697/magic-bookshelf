@@ -59,11 +59,12 @@ function normalizeIsbn(raw) {
 /* ---------- 後端 API（Apps Script） ---------- */
 const Api = {
   token: null,
+  accessToken: null,
   async call(action, data = {}) {
     // 用 text/plain 送出，避免瀏覽器的跨網域預檢請求（Apps Script 不支援）
     const r = await fetch(CONFIG.API_URL, {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, idToken: this.token, ...data })
+      body: JSON.stringify({ action, accessToken: this.accessToken, idToken: this.token, ...data })
     });
     const j = await r.json();
     // 登入憑證過期時重新登入一次；同一個分頁只重試一次，避免無限迴圈
