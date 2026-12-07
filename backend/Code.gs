@@ -219,7 +219,7 @@ function fetchJson(url) {
 
 function googleBooks(isbn) {
   const key = prop('GOOGLE_BOOKS_KEY');
-  const j = fetchJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}${key ? '&key=' + key : ''}`);
+  const j = fetchJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&country=TW${key ? '&key=' + key : ''}`);
   const v = j && j.items && j.items[0] && j.items[0].volumeInfo;
   if (!v) return null;
   const img = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
@@ -374,7 +374,7 @@ function flexNotice(msg, btn, uri) {
 function testLookup() {
   console.log('金鑰已設定：' + !!prop('GOOGLE_BOOKS_KEY'));
   ['9789861371955', '9789573317241', '9786263141841'].forEach(isbn => {
-    const raw = fetchJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&key=${prop('GOOGLE_BOOKS_KEY')}`);
+    const raw = fetchJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&country=TW&key=${prop('GOOGLE_BOOKS_KEY')}`);
     console.log(isbn + ' 原始結果筆數：' + (raw ? raw.totalItems : '請求失敗'));
     const g = googleBooks(isbn);
     console.log(isbn + ' Google Books：' + (g ? `${g.title}｜${g.author}｜簡介 ${g.description.length} 字｜封面 ${g.cover ? '有' : '無'}｜${g.category}` : '查無'));
