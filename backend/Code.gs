@@ -405,6 +405,12 @@ function setupRichMenu() {
 }
 
 /* ================= 測試用 ================= */
+// 模擬在聊天室傳 ISBN（不經過 try/catch，才看得到完整錯誤）
+function testText() {
+  onText({ replyToken: 'test', source: { userId: prop('OWNER_USER_ID') }, message: { type: 'text', text: '9789861371955' } });
+  console.log('onText 跑完沒有錯誤');
+}
+
 function checkSetup() {
   ['CHANNEL_ACCESS_TOKEN', 'LOGIN_CHANNEL_ID', 'LIFF_ID', 'GOOGLE_BOOKS_KEY', 'OWNER_USER_ID']
     .forEach(k => console.log(`${k}：${prop(k) ? '已設定' : '（空白）'}`));
