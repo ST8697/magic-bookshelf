@@ -613,7 +613,8 @@ async function start() {
   window.addEventListener('pagehide', () => Store.flushAll());
   document.addEventListener('visibilitychange', () => { if (document.hidden) Store.flushAll(); });
   try {
-    if (CONFIG.LIFF_ID && CONFIG.API_URL) {
+    // 網址加 ?demo 可以用示範資料在本機測試
+    if (CONFIG.LIFF_ID && CONFIG.API_URL && !new URLSearchParams(location.search).has('demo')) {
       await liff.init({ liffId: CONFIG.LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
       Api.token = liff.getIDToken();
