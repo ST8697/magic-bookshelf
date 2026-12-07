@@ -66,8 +66,16 @@ const Api = {
       body: JSON.stringify({ action, idToken: this.token, ...data })
     });
     const j = await r.json();
-    if (j.error === 'auth' && window.liff) { liff.logout(); liff.login({ redirectUri: location.href }); }
+    // 登入憑證過期時重新登入一次；同一個分頁只重試一次，避免無限迴圈
+    if (j.error === 'auth' && window.liff) {
+      let tried = false;
+      try { tried = sessionStorage.getItem('mb-relogin') === '1'; sessionStorage.setItem('mb-relogin', '1'); } catch (e) { tried = true; }
+      if (!tried) { liff.logout(); liff.login({ redirectUri: location.href }); return new Promise(() => { }); }
+      throw new Error('LINE 身分驗證失敗，請關閉書櫃後重新打開');
+    }
+    if (j.error === 'not owner') throw new Error('這座書櫃只屬於它的主人');
     if (j.error) throw new Error(j.error);
+    try { sessionStorage.removeItem('mb-relogin'); } catch (e) { }
     return j;
   }
 };

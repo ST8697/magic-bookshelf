@@ -41,7 +41,7 @@ function json(o) {
 
 function handleApi(body) {
   const uid = verifyIdToken(body.idToken);
-  if (!isOwner(uid)) throw new Error('not owner');
+  if (!isOwner(uid)) { logAuthError('不是書櫃主人：' + uid); throw new Error('not owner'); }
   switch (body.action) {
     case 'list': return { books: listBooks() };
     case 'add': return { book: addBook(body.book) };
@@ -52,7 +52,7 @@ function handleApi(body) {
 }
 
 function verifyIdToken(token) {
-  if (!token) throw new Error('auth');
+  if (!token) { logAuthError('沒有收到 ID token'); throw new Error('auth'); }
   const cache = CacheService.getScriptCache();
   const key = 'tok_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token));
   const hit = cache.get(key);
@@ -61,10 +61,19 @@ function verifyIdToken(token) {
     method: 'post', muteHttpExceptions: true,
     payload: { id_token: token, client_id: prop('LOGIN_CHANNEL_ID') }
   });
-  if (res.getResponseCode() !== 200) throw new Error('auth');
+  if (res.getResponseCode() !== 200) {
+    logAuthError(`LINE 驗證失敗 HTTP ${res.getResponseCode()}：${res.getContentText().slice(0, 300)}`);
+    throw new Error('auth');
+  }
   const sub = JSON.parse(res.getContentText()).sub;
   cache.put(key, sub, 600);
   return sub;
+}
+
+// 網頁應用程式的執行紀錄看不到 console，最後一次驗證失敗的原因記在指令碼屬性裡
+function logAuthError(msg) {
+  console.warn(msg);
+  PROPS.setProperty('LAST_AUTH_ERROR', new Date().toISOString() + ' ' + msg);
 }
 
 // 第一個登入（或加好友）的人成為書櫃主人，之後只有主人能用
@@ -428,8 +437,9 @@ function testFlex() {
 }
 
 function checkSetup() {
-  ['CHANNEL_ACCESS_TOKEN', 'LOGIN_CHANNEL_ID', 'LIFF_ID', 'GOOGLE_BOOKS_KEY', 'OWNER_USER_ID']
+  ['CHANNEL_ACCESS_TOKEN', 'LOGIN_CHANNEL_ID', 'LIFF_ID', 'GOOGLE_BOOKS_KEY', 'OWNER_USER_ID', 'SHEET_ID']
     .forEach(k => console.log(`${k}：${prop(k) ? '已設定' : '（空白）'}`));
+  console.log('最後一次驗證失敗：' + (prop('LAST_AUTH_ERROR') || '（無）'));
   const r = UrlFetchApp.fetch('https://api.line.me/v2/bot/info', {
     muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + prop('CHANNEL_ACCESS_TOKEN') }
   });
