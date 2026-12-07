@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html, body { margin: 0; width: 640px; height: 640px; overflow: hidden; background: #1a0d05; } svg { display: block; }</style>
+</head><body>
+<svg width="640" height="640" viewBox="0 0 640 640" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".42" r=".7">
+      <stop offset="0" stop-color="#5a3418"/><stop offset=".55" stop-color="#2e1809"/><stop offset="1" stop-color="#140a04"/>
+    </radialGradient>
+    <radialGradient id="halo" cx=".5" cy=".45" r=".5">
+      <stop offset="0" stop-color="rgba(255,205,120,.35)"/><stop offset="1" stop-color="rgba(255,205,120,0)"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1c1"/><stop offset=".45" stop-color="#e8c66a"/><stop offset="1" stop-color="#a87d2c"/>
+    </linearGradient>
+    <linearGradient id="feather" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6e4422"/><stop offset="1" stop-color="#3a2110"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="640" fill="url(#bg)"/>
+  <circle cx="320" cy="290" r="250" fill="url(#halo)"/>
+  <!-- 星點 -->
+  <g fill="#fff1c1">
+    <circle cx="120" cy="140" r="4"/><circle cx="520" cy="120" r="5"/><circle cx="545" cy="300" r="3"/><circle cx="95" cy="330" r="3"/>
+    <path d="M500 190 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6 l16 -6z"/>
+    <path d="M150 220 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5z"/>
+  </g>
+
+  <!-- 翻開的書 -->
+  <g stroke="url(#gold)" stroke-width="8" stroke-linejoin="round">
+    <path d="M320 500 C 260 470 180 470 120 490 L120 560 C 180 540 260 540 320 570 Z" fill="#f1e2bf"/>
+    <path d="M320 500 C 380 470 460 470 520 490 L520 560 C 460 540 380 540 320 570 Z" fill="#e6d2a4"/>
+    <line x1="320" y1="500" x2="320" y2="570"/>
+  </g>
+
+  <!-- 貓頭鷹 -->
+  <g stroke="url(#gold)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 身體 -->
+    <path d="M320 205 C 410 205 455 290 445 380 C 437 450 390 495 320 498 C 250 495 203 450 195 380 C 185 290 230 205 320 205 Z" fill="url(#feather)"/>
+    <!-- 耳羽 -->
+    <path d="M232 250 L 212 160 L 285 215" fill="url(#feather)"/>
+    <path d="M408 250 L 428 160 L 355 215" fill="url(#feather)"/>
+    <!-- 胸前羽紋 -->
+    <g fill="none" stroke-width="5" opacity=".8">
+      <path d="M285 405 q12 12 24 0 M331 405 q12 12 24 0"/>
+      <path d="M262 432 q12 12 24 0 M308 432 q12 12 24 0 M354 432 q12 12 24 0"/>
+      <path d="M285 459 q12 12 24 0 M331 459 q12 12 24 0"/>
+    </g>
+    <!-- 翅膀 -->
+    <path d="M205 330 C 230 380 240 440 280 485" fill="none" stroke-width="7"/>
+    <path d="M435 330 C 410 380 400 440 360 485" fill="none" stroke-width="7"/>
+    <!-- 眼睛 -->
+    <circle cx="268" cy="300" r="52" fill="#f1e2bf"/>
+    <circle cx="372" cy="300" r="52" fill="#f1e2bf"/>
+  </g>
+  <g>
+    <circle cx="268" cy="300" r="30" fill="#e8a42a"/><circle cx="372" cy="300" r="30" fill="#e8a42a"/>
+    <circle cx="268" cy="300" r="17" fill="#1a0d05"/><circle cx="372" cy="300" r="17" fill="#1a0d05"/>
+    <circle cx="276" cy="291" r="6" fill="#fff"/><circle cx="380" cy="291" r="6" fill="#fff"/>
+    <!-- 嘴 -->
+    <path d="M320 330 l-16 16 l16 26 l16 -26z" fill="url(#gold)"/>
+    <!-- 小眼鏡鏈（書櫃守護者） -->
+    <path d="M320 300 q0 -10 0 -10" stroke="url(#gold)" stroke-width="6"/>
+  </g>
+  <!-- 腳 -->
+  <g stroke="url(#gold)" stroke-width="8" stroke-linecap="round">
+    <path d="M280 500 l-6 14 M290 502 v16 M300 500 l6 14 M340 500 l-6 14 M350 502 v16 M360 500 l6 14"/>
+  </g>
+</svg>
+</body></html>

@@ -370,6 +370,40 @@ function flexNotice(msg, btn, uri) {
   return cardShell(msg, [{ type: 'text', text: msg, color: C.ink, wrap: true, size: 'sm' }], [sealButton(btn, { type: 'uri', uri })]);
 }
 
+/* ================= 圖文選單（在編輯器手動執行一次） ================= */
+const RICH_MENU_IMAGE = 'https://raw.githubusercontent.com/ST8697/magic-bookshelf/main/assets/richmenu.png';
+
+function setupRichMenu() {
+  const api = (method, path, body, host) => {
+    const opt = { method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + prop('CHANNEL_ACCESS_TOKEN') } };
+    if (body) { opt.contentType = 'application/json'; opt.payload = JSON.stringify(body); }
+    const r = UrlFetchApp.fetch(`https://${host || 'api.line.me'}/v2/bot/${path}`, opt);
+    if (r.getResponseCode() >= 300) throw new Error(`${path} 失敗 HTTP ${r.getResponseCode()}：${r.getContentText()}`);
+    return r.getContentText() ? JSON.parse(r.getContentText()) : {};
+  };
+  // 刪掉舊的選單，避免重複
+  (api('get', 'richmenu/list').richmenus || []).forEach(m => api('delete', 'richmenu/' + m.richMenuId));
+
+  const cell = (i, uri, label) => ({ bounds: { x: i * 625, y: 0, width: 625, height: 843 }, action: { type: 'uri', label, uri } });
+  const { richMenuId } = api('post', 'richmenu', {
+    size: { width: 2500, height: 843 }, selected: true, name: '魔法書櫃選單', chatBarText: '✦ 魔法書櫃 ✦',
+    areas: [
+      cell(0, liffUrl({ view: 'shelf' }), '打開書櫃'),
+      cell(1, liffUrl({ action: 'scan' }), '掃描加書'),
+      cell(2, liffUrl({ view: 'want' }), '待讀之櫃'),
+      cell(3, liffUrl({ action: 'fate' }), '命運之書')
+    ]
+  });
+  const img = UrlFetchApp.fetch(RICH_MENU_IMAGE).getBlob().setContentType('image/png');
+  const up = UrlFetchApp.fetch(`https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`, {
+    method: 'post', contentType: 'image/png', payload: img.getBytes(), muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + prop('CHANNEL_ACCESS_TOKEN') }
+  });
+  if (up.getResponseCode() !== 200) throw new Error('上傳圖片失敗：' + up.getContentText());
+  api('post', 'user/all/richmenu/' + richMenuId);
+  console.log('圖文選單已設定完成：' + richMenuId);
+}
+
 /* ================= 測試用 ================= */
 function checkSetup() {
   ['CHANNEL_ACCESS_TOKEN', 'LOGIN_CHANNEL_ID', 'LIFF_ID', 'GOOGLE_BOOKS_KEY', 'OWNER_USER_ID']
