@@ -413,6 +413,20 @@ function testText() {
   console.log('onText 跑完沒有錯誤');
 }
 
+// 用 LINE 的驗證 API 檢查各種書卡格式是否正確
+function testFlex() {
+  const book = lookupIsbn('9789861371955');
+  const cards = { 書卡: flexBookCard(book), 查無: flexNotFound('9789999999999'), 通知: flexNotice('測試通知', '打開', liffUrl({ open: 'x' })) };
+  Object.keys(cards).forEach(name => {
+    const r = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/validate/reply', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + prop('CHANNEL_ACCESS_TOKEN') },
+      payload: JSON.stringify({ messages: [cards[name]] })
+    });
+    console.log(`${name}：HTTP ${r.getResponseCode()} ${r.getContentText().slice(0, 400)}`);
+  });
+}
+
 function checkSetup() {
   ['CHANNEL_ACCESS_TOKEN', 'LOGIN_CHANNEL_ID', 'LIFF_ID', 'GOOGLE_BOOKS_KEY', 'OWNER_USER_ID']
     .forEach(k => console.log(`${k}：${prop(k) ? '已設定' : '（空白）'}`));
