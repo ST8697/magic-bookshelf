@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0f08">
+<title>魔法書櫃</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="motes" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="icon-btn" id="btnMenu" aria-label="選單">☰</button>
+  <h1 class="brand"><span>魔法書櫃</span></h1>
+  <div class="top-right">
+    <button class="icon-btn" id="btnSearch" aria-label="魔法放大鏡">🔍</button>
+    <button class="icon-btn" id="btnAdd" aria-label="召喚新書">＋</button>
+  </div>
+</header>
+
+<section class="search-panel hidden" id="searchPanel">
+  <input id="searchInput" type="search" placeholder="輸入書名或作者…" autocomplete="off">
+  <div class="chips">
+    <button class="chip" data-filter="star4">★ 4 星以上</button>
+    <select class="chip" id="filterYear"><option value="">所有年份</option></select>
+    <button class="chip" data-filter="noreview">🪶 未寫感想</button>
+    <button class="chip clear" id="searchClear">清除</button>
+  </div>
+  <p class="search-hint" id="searchHint"></p>
+</section>
+
+<main class="cases" id="cases"></main>
+<nav class="case-dots" id="caseDots"></nav>
+
+<!-- 翻開的書 -->
+<div class="overlay hidden" id="bookOverlay">
+  <div class="book" id="book"></div>
+  <div class="book-nav" id="bookNav">
+    <button class="nav-btn" id="pagePrev" aria-label="上一頁">‹</button>
+    <div class="page-dots" id="pageDots"></div>
+    <button class="nav-btn" id="pageNext" aria-label="下一頁">›</button>
+  </div>
+  <button class="close-btn" id="bookClose" aria-label="把書放回去">✕</button>
+</div>
+
+<!-- 召喚新書 -->
+<div class="modal hidden" id="addModal">
+  <div class="scroll-card">
+    <button class="close-btn small" data-close="addModal">✕</button>
+    <h2>召喚新書</h2>
+    <div class="scan-box hidden" id="scanBox">
+      <video id="scanVideo" playsinline muted></video>
+      <div class="scan-line"></div>
+      <p>把書背的條碼對準框內</p>
+    </div>
+    <div class="isbn-row">
+      <input id="isbnInput" inputmode="numeric" placeholder="輸入 ISBN（10 或 13 碼）" maxlength="17">
+      <button class="seal-btn" id="btnLookup">查詢</button>
+    </div>
+    <button class="ghost-btn" id="btnScan">📷 用鏡頭掃描條碼</button>
+    <div id="lookupResult"></div>
+  </div>
+</div>
+
+<!-- 選單抽屜 -->
+<aside class="drawer hidden" id="drawer">
+  <div class="drawer-inner">
+    <button class="close-btn small" data-close="drawer">✕</button>
+    <h2>書櫃守護者的抽屜</h2>
+    <button class="menu-item" id="btnFate">🎲 命運之書</button>
+    <label class="menu-item toggle"><span>🔔 音效</span><input type="checkbox" id="soundToggle"></label>
+    <h3>🗝️ 遺忘之匣</h3>
+    <p class="note">移除的書會在這裡保存 30 天。</p>
+    <div id="forgotList"></div>
+  </div>
+</aside>
+
+<div class="toast hidden" id="toast"></div>
+
+<div class="loading" id="loading"><div class="owl">🦉</div><p>書櫃守護者正在打開書櫃…</p></div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
